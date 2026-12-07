@@ -1,6 +1,6 @@
 {
   "reference": "submission/normalized",
-  "prediction": "/tmp/day21_repro_yd1mc0ty/work_overlap",
+  "prediction": "/tmp/day21_repro_0jmdzixj/work_overlap",
   "intersect": true,
   "note": "If the reference is another annotator (not adjudicated gold) this is AGREEMENT, not accuracy.",
   "states": {

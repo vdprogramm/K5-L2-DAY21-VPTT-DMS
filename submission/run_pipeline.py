@@ -89,8 +89,8 @@ def main() -> int:
         _run([py, "submission/bonus/benchmark.py"])
         bres = json.loads((SUB / "bonus/results.json").read_text(encoding="utf-8"))
         assert bres["submission_normalized_flags"] == {"geometry_flags": 0, "eye_signal_flags": 0}
-        assert bres["cross_dataset"]["submission_overlap"]["geometry_flags"] == 0
-        assert bres["cross_dataset"]["submission_overlap"]["eye_signal_flags"] == 0
+        assert bres["cross_dataset_verification"]["submission_overlap"]["geometry_flags"] == 0
+        assert bres["cross_dataset_verification"]["submission_overlap"]["eye_signal_flags"] == 0
         results.append(("Bonus A & C (after + overlap)", f"PASS (geom F1={bres['bonus_a_geometry_benchmark']['core_suite']['f1']:.2f}, eye F1={bres['bonus_c_eye_signal_benchmark']['core_suite']['f1']:.2f}, flags=0)"))
 
     # 6. QC summary decision

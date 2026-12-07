@@ -1,6 +1,6 @@
 # Bài nộp Day 21 · DMS Annotation & Quality Lab — Nhóm VPTT (`day21-g01`)
 
-- **Repository nhóm**: https://github.com/vdprogramm/K5-L3-Track2-DAY21-VPTT-DMS
+- **Repository nhóm**: https://github.com/vdprogramm/K5-L2-Track2-DAY21-VPTT-DMS
 - **Tag nộp bài**: `day21-submission`
 - **Mã gói đề**: `day21-g01` (`driver_id = drv-g01`)
 - **Phiên bản công cụ & quy chuẩn**: `CVAT XML 1.1 (CVAT 2.83.0 local / tương thích 2.75.1), dms_lab 1.1.0, guideline dms-lab-v1.1, schema bai3-v1+lab-v1.1`
