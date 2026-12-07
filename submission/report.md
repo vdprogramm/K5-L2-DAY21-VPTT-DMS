@@ -64,7 +64,7 @@ Trong `reports/after/`, còn **7 flag mức `review`** (`0 blocker`, `0 error`):
 Thành viên D gán độc lập lại `g01-c1` và 3 ảnh tổng hợp của `g01-c1` không xem trước bản của A. Kết quả `dms_lab compare --intersect` (`qc/agreement.json`):
 
 - **State frames (`n = 480`)**: chỉ lệch `14 / 480` frame tại các điểm chuyển tiếp ±1–2 frame (`frame_error_rate = 2.92%`).
-  - `eye`: agreement `97.67%` (`n=472`, κ = `0.903`, macro-F1 = `0.904`, `unknown_agreement = 7/8` trên đoạn `asymmetric`).
+  - `eye`: agreement `97.88%` (`n=472`, κ = `0.925`, macro-F1 = `0.929`, `unknown_agreement = 7/8` trên đoạn `asymmetric`).
   - `mouth`: agreement `99.38%` (`n=480`, κ = `0.975`, macro-F1 = `0.984`).
   - `head`, `gaze`, `yawn_event`, `phone_event`: agreement `100.0%`.
   - `eyes_closed_event`: agreement `99.36%` (`n=472`, κ = `0.963`).
