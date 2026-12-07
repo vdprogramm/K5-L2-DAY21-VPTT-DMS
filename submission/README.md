@@ -79,6 +79,6 @@ Mỗi thành viên kiểm tra phần việc của mình (chạy `python submissi
 | Thành viên | GitHub | Phần việc xác nhận | Trạng thái |
 |---|---|---|---|
 | **A — Nguyễn Khánh Tùng** | `@sfpcshch` | `g01-c1`, pipeline chuẩn hóa/QC, Bonus A, `run_pipeline.py` | ✅ Đã xác nhận (2026-12-07) |
-| **B — Võ Tiến Phát** | `@phattiendo` | `g01-c2`, `qc/review_log.csv`, `qc/qc_form.csv`, phân xử overlap | [ ] Chờ xác nhận |
+| **B — Võ Tiến Phát** | `@phattiendo` | `g01-c2`, `qc/review_log.csv`, `qc/qc_form.csv`, phân xử overlap | ✅ Đã xác nhận (2026-12-07) |
 | **C — Phạm Đức Thọ** | `@thophamxt-bit` | `g01-c3`, `submission/report.md`, `submission/README.md` | ✅ Đã xác nhận (2026-12-07) |
 | **D — Đinh Thành Vinh** | `@vdprogramm` | Overlap `g01-c1-r2`, Bonus C, cập nhật tag `day21-submission` | ✅ Đã xác nhận (2026-12-07) |
