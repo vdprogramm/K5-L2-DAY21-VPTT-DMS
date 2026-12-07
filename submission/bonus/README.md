@@ -54,22 +54,33 @@ PYTHONPATH=submission/bonus python -m dms_lab.student_extensions.run \
 
 ## 4. Kết quả thực nghiệm & Phân tích FP/FN
 
-### Kết quả Benchmark trên tập kiểm chứng (Valid + Seeded Invalid)
+### A. Bộ kiểm chứng chuẩn (Core Controlled Suite — 28 ca)
 
-| Module | Ca hợp lệ (TN / FP) | Ca lỗi (TP / FN) | Precision | Recall | F1 | Thời gian |
-|---|---:|---:|---:|---:|---:|---:|
-| Bonus A (`geom_checker`) | 4 / 0 | 4 / 0 | 1.00 | 1.00 | 1.00 | 1.136 ms |
-| Bonus C (`eye_signal_checker`) | 3 / 0 | 3 / 0 | 1.00 | 1.00 | 1.00 | 0.226 ms |
+| Module | Số ca | Ca hợp lệ (TN / FP) | Ca lỗi (TP / FN) | Precision | Recall | F1 | Thời gian |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Bonus A (`geom_checker`) | 16 | 8 / 0 | 8 / 0 | 1.00 | 1.00 | 1.00 | 3.562 ms |
+| Bonus C (`eye_signal_checker`) | 12 | 6 / 0 | 6 / 0 | 1.00 | 1.00 | 1.00 | 1.309 ms |
 
-### Kết quả chạy trên dữ liệu thật của nhóm (`submission/normalized/`)
-- `vptt_geometry_checker`: **0 flags** trên cả 12 khuôn mặt (9 ảnh tổng hợp gồm mắt nhắm/che tay/khẩu trang/kính râm + 3 ảnh thật LaPa).
-- `vptt_eye_signal_checker`: **0 flags** (EAR mọi điểm `visible` khớp hoàn toàn với `eye_left`/`eye_right`; độ phủ hợp lệ của 3 clip đều > 80%).
-- **PERCLOS proxy (cửa sổ 16 giây — không thay thế PERCLOS-60s)**:
-  - `g01-c1`: `47 / 472 = 9.96%` (`coverage = 98.33%`, `status = ok`)
-  - `g01-c2`: `4 / 472 = 0.85%` (`coverage = 98.33%`, `status = ok`)
-  - `g01-c3`: `15 / 427 = 3.51%` (`coverage = 88.96%`, `status = ok`)
+### B. Bộ kiểm biên định lượng (Stress / Borderline Suite — 8 ca)
 
-### Phân tích False Positive / False Negative (FP/FN)
-- **Nguy cơ FP ở Bonus A**: Khi khuôn mặt quay nghiêng quá sâu (> 45°) hoặc biểu cảm nghiêng đầu mạnh (`roll`), thứ tự đơn điệu theo trục `x` hoặc `y` tuyệt đối của lông mày/sống mũi có thể bị vi phạm nhẹ dù gán đúng. Cách giảm thiểu: đã cộng thêm khoảng rỗng chuẩn hóa `0.025 * face_diag`, và hướng phát triển tiếp theo là xoay hệ tọa độ về trục liên khóe mắt `(p14 -> p26)` trước khi kiểm đơn điệu.
-- **Nguy cơ FN ở Bonus A**: Nếu 2 điểm liền kề trên một cạnh bị đổi chỗ (ví dụ `p15 ↔ p16`) nhưng biên vẫn lồi nhẹ hoặc chưa tạo giao cắt, `X_GEOM_SELF_INTERSECT` không bắt được — cần kết hợp `X_GEOM_ORDER_SWAP` mới phát hiện được hoán đổi thứ tự điểm trên cùng cung.
-- **Nguy cơ FP/FN ở Bonus C**: Giá trị ngưỡng EAR phụ thuộc tỷ lệ giải phẫu từng người (ví dụ mắt hẹp tự nhiên khi nhìn xuống có EAR ~ `0.04–0.15` như ảnh LaPa `g01-c1r` có `ear_left = 0.0434`). Vì vậy ngưỡng xung đột được đặt bảo thủ (`closed > 0.20`, `open < 0.08`) và chỉ coi là **flag kiểm tra**, không tự động sửa nhãn.
+| Module | Số ca | Kết quả đo được | Phân tích FP / FN thực tế |
+|---|---:|---|---|
+| Bonus A (`geom_checker`) | 4 | `TN=3, FP=0, TP=0, FN=1` (`0.553 ms`) | Xoay đầu tới 25°–60° (`stress_roll_*`) và môi chạm nhau (`stress_inner_touch_valid`) không bị báo nhầm (`FP=0`). Tuy nhiên ca trượt 1 điểm liền kề không tạo giao cắt (`p15` trượt sát `p16`) không kích hoạt `X_GEOM_SELF_INTERSECT` (`FN=1`). |
+| Bonus C (`eye_signal_checker`) | 4 | `TN=2, FP=1, TP=0, FN=1` (`0.214 ms`) | `eye=half` (`EAR=0.16`) và khoảng `outside` giữ phủ `80%` không báo nhầm (`TN=2`). Ca nheo mắt hẹp `EAR=0.070 < 0.08` bị báo nhầm (`FP=1`), và ca `eye=closed` nhưng `EAR=0.19 < 0.20` bị bỏ sót (`FN=1`) — minh họa rõ đánh đổi giữa hai ngưỡng `0.08` / `0.20`. |
+
+### C. Đối chứng trên toàn bộ dữ liệu thực tế trong repo
+
+| Tập dữ liệu | Số mặt | Số state frame | Bonus A flags | Bonus C flags |
+|---|---:|---:|---:|---:|
+| `submission/normalized/` (`g01` after) | 12 | 1440 | **0** | **0** |
+| `submission/exports/overlap/` (`g01-c1-r2`) | 3 | 480 | **0** | **0** |
+| `fixtures/public/clean` | 2 | 120 | **0** | **0** |
+| `fixtures/public/corrupt` | 2 | 120 | **0** | **0** |
+| `demo/offline/exports/after` | 12 | 480 | **0** | **0** |
+
+### D. PERCLOS proxy trên dữ liệu nhóm (`submission/normalized/`)
+- `g01-c1`: `47 / 472 = 9.96%` (`coverage = 98.33%`, `status = ok`, cửa sổ 16 s)
+- `g01-c2`: `4 / 472 = 0.85%` (`coverage = 98.33%`, `status = ok`, cửa sổ 16 s)
+- `g01-c3`: `15 / 427 = 3.51%` (`coverage = 88.96%`, `status = ok`, cửa sổ 16 s)
+
+> Lưu ý: PERCLOS proxy trên clip 16 giây chỉ dùng sàng lọc cấp đoạn ngắn, không thay thế chuẩn PERCLOS-60s trong đánh giá buồn ngủ lâm sàng. Mọi cờ do Bonus A & C sinh ra đều chỉ đóng vai trò **review request**, không tự động sửa nhãn gốc.

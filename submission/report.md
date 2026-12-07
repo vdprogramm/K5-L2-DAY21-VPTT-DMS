@@ -69,15 +69,15 @@ Thành viên D gán độc lập lại `g01-c1` và 3 ảnh tổng hợp của `
   - `head`, `gaze`, `yawn_event`, `phone_event`: agreement `100.0%`.
   - `eyes_closed_event`: agreement `99.36%` (`n=472`, κ = `0.963`).
 - **Events (`tiou >= 0.5`, `tol = 3f`)**: `TP = 2, FP = 0, FN = 0, F1 = 1.00`, `boundary_violations = 0` (`18..33` vs `19..34`: tIoU = `15/17`, sai biên `1f`; `278..293` vs `277..293`: tIoU = `16/17`, sai biên `1f`; ca `468..479` đều được cả hai người gán `pending`).
-- **Landmarks (`n = 150` điểm trên 3 ảnh)**: `150/150` điểm khớp trạng thái và nằm trong dung sai ±5 px (`point_error_rate = 0.0`, **NME = `0.00523`**).
+- **Landmarks (`n = 150` điểm trên 3 ảnh)**: `150/150` điểm khớp trạng thái và nằm trong dung sai ±5 px (`point_error_rate = 0.0`, **NME = `0.00333`**).
 - **Phân xử bất đồng**: Reviewer B đối chiếu trực tiếp pixel chuyển tiếp của video `g01-c1.mp4`: xác nhận `eye=closed` bắt đầu đúng tại frame `18..33` và `278..293`, `mouth=talk` tại `71..109`, `mouth=yawn` tại `331..359` và `asymmetric` tại `140..147`; giữ bản `after` của A làm bản chuẩn sau phân xử.
 
 ---
 
 ## 5. Kết quả Bonus (+20 điểm: Hướng A & Hướng C)
 
-- **Bonus A (`submission/bonus/geom_checker.py`)**: Kiểm tra giao cắt cạnh thực sự (*proper intersection*), môi trong nằm ngoài môi ngoài, và thứ tự ID giải phẫu chuẩn hóa theo tỷ lệ mặt. Đạt **Precision = 1.00, Recall = 1.00** trên tập kiểm chứng valid/invalid (không báo nhầm mắt nhắm/môi khép) và **0 flag** trên toàn bộ 12 khuôn mặt trong `submission/normalized/`.
-- **Bonus C (`submission/bonus/eye_signal_checker.py`)**: Tính EAR 6 điểm theo `config/skeleton50.yaml` đối chiếu với `eye_left`/`eye_right` trên anchor video, kết hợp proxy PERCLOS theo clip có kiểm soát độ phủ `< 80%`. Ghi nhận PERCLOS proxy 16s: `g01-c1 = 9.96%` (`coverage 98.33%`), `g01-c2 = 0.85%` (`98.33%`), `g01-c3 = 3.51%` (`88.96%`), **0 xung đột EAR-state**.
+- **Bonus A (`submission/bonus/geom_checker.py`)**: Kiểm tra giao cắt cạnh thực sự (*proper intersection*), môi trong nằm ngoài môi ngoài, và thứ tự ID giải phẫu chuẩn hóa theo tỷ lệ mặt. Đạt **Precision = 1.00, Recall = 1.00** trên 16 ca Core Suite (`3.562 ms`), **0 flag** trên `submission/normalized/`, `submission/exports/overlap/`, `fixtures/public/clean` và `demo/offline/exports/after`; đo được `FN=1` ở ca trượt điểm liền kề không giao cắt trên Stress Suite (chi tiết trong `submission/bonus/README.md`).
+- **Bonus C (`submission/bonus/eye_signal_checker.py`)**: Tính EAR 6 điểm theo `config/skeleton50.yaml` đối chiếu với `eye_left`/`eye_right` trên anchor video, kết hợp proxy PERCLOS theo clip có kiểm soát độ phủ `< 80%`. Đạt **Precision = 1.00, Recall = 1.00** trên 12 ca Core Suite (`1.309 ms`), phân tích định lượng đánh đổi `FP=1` (nheo mắt `EAR=0.070`) và `FN=1` (`closed EAR=0.19`) trên Stress Suite. Ghi nhận PERCLOS proxy 16s: `g01-c1 = 9.96%` (`coverage 98.33%`), `g01-c2 = 0.85%` (`98.33%`), `g01-c3 = 3.51%` (`88.96%`), **0 xung đột EAR-state**.
 
 ---
 

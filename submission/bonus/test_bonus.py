@@ -1,14 +1,16 @@
 """Unit tests for Bonus A (GeometryChecker) and Bonus C (EyeSignalChecker).
 
-Covers both valid controls (closed eyes, closed lips, occluded/outside clusters, valid faces,
-adequate PERCLOS coverage) and invalid cases (self-intersecting swapped IDs, inner lip outside
-outer lip, monotonic order swap, zero-width eye denominator, EAR-state conflict, low coverage).
+Covers valid controls (closed eyes/lips, occluded/outside clusters, scale invariance,
+fixtures/public/clean, submission/normalized, submission/exports/overlap, borderline 80% coverage,
+half-eye EAR) and invalid cases (swapped IDs, inner lip outside outer lip, monotonic swap,
+zero-width eye denominator, EAR-state conflict, borderline 79.8% low coverage).
 """
 from __future__ import annotations
 
 import csv
 import math
 import sys
+import tempfile
 from pathlib import Path
 
 BONUS_DIR = Path(__file__).resolve().parent
@@ -19,6 +21,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from dms_lab.config import load_config
+from dms_lab.normalize import run_normalize
 from dms_lab.student_extensions.protocol import Extension, ExtensionContext
 from eye_signal_checker import EyeSignalChecker, compute_ear, compute_perclos_proxy
 from geom_checker import GeometryChecker
@@ -27,17 +30,12 @@ CFG = load_config(REPO_ROOT / "config/lab.yaml")
 
 
 def _make_clean_face(clip_id: str = "c1", sf: int = 0, closed_eye: bool = False, closed_mouth: bool = False) -> tuple[list[dict], list[dict]]:
-    # Open eye corners 260..300, y=240; right 340..380, y=240
     pts: dict[int, tuple[float, float]] = {
-        # longmaytrai 0..4
         0: (245, 210), 1: (260, 207), 2: (275, 205), 3: (290, 207), 4: (305, 210),
-        # longmayphai 5..9
         5: (335, 210), 6: (350, 207), 7: (365, 205), 8: (380, 207), 9: (395, 210),
-        # songmui 10..13
         10: (320, 235), 11: (320, 252), 12: (320, 268), 13: (320, 285),
     }
     if closed_eye:
-        # Coincident upper/lower lid points (valid closed eye!)
         pts.update({
             14: (258, 240), 15: (268, 240), 16: (278, 240), 17: (288, 240), 18: (298, 240), 19: (288, 240), 20: (278, 240), 21: (268, 240),
             22: (342, 240), 23: (352, 240), 24: (362, 240), 25: (372, 240), 26: (382, 240), 27: (372, 240), 28: (362, 240), 29: (352, 240),
@@ -47,7 +45,6 @@ def _make_clean_face(clip_id: str = "c1", sf: int = 0, closed_eye: bool = False,
             14: (258, 240), 15: (268, 232), 16: (278, 230), 17: (288, 232), 18: (298, 240), 19: (288, 247), 20: (278, 249), 21: (268, 247),
             22: (342, 240), 23: (352, 232), 24: (362, 230), 25: (372, 232), 26: (382, 240), 27: (372, 247), 28: (362, 249), 29: (352, 247),
         })
-    # moingoai 30..41
     pts.update({
         30: (285, 325), 31: (297, 318), 32: (309, 316), 33: (320, 315), 34: (331, 316), 35: (343, 318),
         36: (355, 325), 37: (343, 333), 38: (331, 336), 39: (320, 337), 40: (309, 336), 41: (297, 333),
@@ -81,6 +78,11 @@ def _ctx(states=None, landmarks=None, faces=None, events=None) -> ExtensionConte
     return ExtensionContext(Path("."), CFG, states or [], landmarks or [], faces or [], events or [])
 
 
+def _rd(d: Path, name: str) -> list[dict]:
+    p = d / name
+    return list(csv.DictReader(p.open(newline="", encoding="utf-8"))) if p.exists() else []
+
+
 def test_extension_protocol():
     assert isinstance(GeometryChecker(), Extension)
     assert isinstance(EyeSignalChecker(), Extension)
@@ -94,7 +96,6 @@ def test_geom_valid_closed_eye_and_closed_mouth_zero_fp():
 
 def test_geom_detects_swapped_eye_crossing_and_order_swap():
     lm, fc = _make_clean_face(closed_eye=False)
-    # Swap p16 (upper lid) and p20 (lower lid) -> bowtie crossing & order violation
     r16 = next(r for r in lm if r["point_id"] == "16")
     r20 = next(r for r in lm if r["point_id"] == "20")
     r16["y"], r20["y"] = r20["y"], r16["y"]
@@ -107,7 +108,7 @@ def test_geom_detects_swapped_eye_crossing_and_order_swap():
 def test_geom_detects_inner_lip_outside_outer_lip():
     lm, fc = _make_clean_face()
     r44 = next(r for r in lm if r["point_id"] == "44")
-    r44["y"] = "290.0"  # way above upper outer lip (y=315)
+    r44["y"] = "290.0"
     issues = GeometryChecker().run(_ctx(landmarks=lm, faces=fc))
     assert any(i.rule_id == "X_GEOM_INNER_OUTSIDE_OUTER" for i in issues)
 
@@ -130,12 +131,10 @@ def test_ear_math_and_invalid_denom():
     ear_l, status = compute_ear(pts, CFG.skeleton_raw["ear"]["left"])
     assert status == "ok" and ear_l is not None and math.isclose(ear_l, 15.0 / 40.0, rel_tol=1e-4)
 
-    # Occluded point -> None, not invalid_denom
     pts[15]["visibility"] = "occluded"
     val_occ, st_occ = compute_ear(pts, CFG.skeleton_raw["ear"]["left"])
     assert val_occ is None and st_occ == "unobservable"
 
-    # Zero-width corners while visible -> invalid_denom
     pts[15]["visibility"] = "visible"
     pts[18]["x"] = pts[14]["x"]
     pts[18]["y"] = pts[14]["y"]
@@ -143,28 +142,44 @@ def test_ear_math_and_invalid_denom():
     assert val_bad is None and st_bad == "invalid_denom"
 
 
-def test_eye_signal_conflict_and_perclos_coverage():
+def test_eye_signal_conflict_and_perclos_borderline_coverage():
     lm, fc = _make_clean_face(clip_id="c1", sf=10, closed_eye=False)
-    # State claims eye_left=closed when EAR=0.40 -> conflict
     states = [{"clip_id": "c1", "source_frame": str(f), "visible_track": "1", "eye_left": "closed", "eye_right": "open", "eye": "unknown"} for f in range(30)]
     issues = EyeSignalChecker().run(_ctx(states=states, landmarks=lm, faces=fc))
     rules = {i.rule_id for i in issues}
     assert "X_EAR_STATE_CONFLICT" in rules
-    assert "X_PERCLOS_LOW_COVERAGE" in rules  # 0/30 valid eye frames < 80%
+    assert "X_PERCLOS_LOW_COVERAGE" in rules
 
-    # Valid PERCLOS proxy when >= 80% valid
-    ok_states = [{"clip_id": "c1", "source_frame": str(f), "visible_track": "1", "eye": "closed" if f < 10 else "open"} for f in range(50)]
-    res = compute_perclos_proxy(ok_states)
-    assert res["status"] == "ok" and math.isclose(res["perclos_proxy"], 0.20)
+    # Borderline 383/480 = 79.79% (<80% insufficient) vs 384/480 = 80.0% (ok)
+    st_low = [{"clip_id": "c1", "source_frame": str(f), "visible_track": "1", "eye": "open" if f < 383 else "unknown"} for f in range(480)]
+    st_ok = [{"clip_id": "c1", "source_frame": str(f), "visible_track": "1", "eye": "open" if f < 384 else "unknown"} for f in range(480)]
+    assert compute_perclos_proxy(st_low)["status"] == "insufficient"
+    assert compute_perclos_proxy(st_ok)["status"] == "ok"
 
 
-def test_normalized_submission_zero_bonus_errors():
+def test_normalized_submission_and_overlap_zero_bonus_errors():
     norm_dir = REPO_ROOT / "submission/normalized"
-    if not (norm_dir / "landmarks.csv").exists():
-        return
-    def rd(name):
-        p = norm_dir / name
-        return list(csv.DictReader(p.open(newline="", encoding="utf-8"))) if p.exists() else []
-    ctx = _ctx(rd("states.csv"), rd("landmarks.csv"), rd("faces.csv"), rd("events.csv"))
-    assert GeometryChecker().run(ctx) == []
-    assert EyeSignalChecker().run(ctx) == []
+    if (norm_dir / "landmarks.csv").exists():
+        ctx = _ctx(_rd(norm_dir, "states.csv"), _rd(norm_dir, "landmarks.csv"), _rd(norm_dir, "faces.csv"), _rd(norm_dir, "events.csv"))
+        assert GeometryChecker().run(ctx) == []
+        assert EyeSignalChecker().run(ctx) == []
+
+    ov_zip = REPO_ROOT / "submission/exports/overlap"
+    if ov_zip.exists():
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "ov"
+            run_normalize(ov_zip, out, CFG, manifest_dir=REPO_ROOT / "submission/manifest")
+            ctx_ov = _ctx(_rd(out, "states.csv"), _rd(out, "landmarks.csv"), _rd(out, "faces.csv"), _rd(out, "events.csv"))
+            assert GeometryChecker().run(ctx_ov) == []
+            assert EyeSignalChecker().run(ctx_ov) == []
+
+
+def test_public_clean_fixture_zero_bonus_errors():
+    clean_dir = REPO_ROOT / "fixtures/public/clean"
+    if clean_dir.exists():
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "clean"
+            run_normalize(clean_dir, out, CFG, manifest_dir=REPO_ROOT / "fixtures/public/manifest")
+            ctx_c = _ctx(_rd(out, "states.csv"), _rd(out, "landmarks.csv"), _rd(out, "faces.csv"), _rd(out, "events.csv"))
+            assert GeometryChecker().run(ctx_c) == []
+            assert EyeSignalChecker().run(ctx_c) == []

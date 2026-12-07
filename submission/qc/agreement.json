@@ -1,6 +1,6 @@
 {
   "reference": "submission/normalized",
-  "prediction": "/tmp/day21_repro__3gpb2sy/work_overlap",
+  "prediction": "/tmp/day21_repro_yd1mc0ty/work_overlap",
   "intersect": true,
   "note": "If the reference is another annotator (not adjudicated gold) this is AGREEMENT, not accuracy.",
   "states": {
@@ -271,7 +271,7 @@
     "coord_errors": 0,
     "point_errors": 0,
     "point_error_rate": 0.0,
-    "nme": 0.0052343588222764454,
+    "nme": 0.003325126278522733,
     "nme_n": 150,
     "status_confusion": {
       "visible->visible": 150

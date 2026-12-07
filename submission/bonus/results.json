@@ -1,112 +1,307 @@
 {
   "bonus_a_geometry_benchmark": {
-    "tp": 4,
-    "fp": 0,
-    "tn": 4,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
-    "runtime_ms": 1.094,
-    "cases": [
-      {
-        "case": "valid_open",
-        "expected_flag": false,
-        "flags": []
-      },
-      {
-        "case": "valid_closed_eyes_lips",
-        "expected_flag": false,
-        "flags": []
-      },
-      {
-        "case": "valid_scaled_small",
-        "expected_flag": false,
-        "flags": []
-      },
-      {
-        "case": "valid_masked_outside",
-        "expected_flag": false,
-        "flags": []
-      },
-      {
-        "case": "bad_eye_swap",
-        "expected_flag": true,
-        "flags": [
-          "X_GEOM_SELF_INTERSECT",
-          "X_GEOM_ORDER_SWAP"
-        ]
-      },
-      {
-        "case": "bad_inner_lip",
-        "expected_flag": true,
-        "flags": [
-          "X_GEOM_INNER_OUTSIDE_OUTER"
-        ]
-      },
-      {
-        "case": "bad_brow_order",
-        "expected_flag": true,
-        "flags": [
-          "X_GEOM_ORDER_SWAP"
-        ]
-      },
-      {
-        "case": "bad_mouth_cross",
-        "expected_flag": true,
-        "flags": [
-          "X_GEOM_SELF_INTERSECT"
-        ]
-      }
-    ]
+    "core_suite": {
+      "n_cases": 16,
+      "tp": 8,
+      "fp": 0,
+      "tn": 8,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "runtime_ms": 3.617,
+      "cases": [
+        {
+          "case": "valid_open",
+          "expected_flag": false,
+          "flags": []
+        },
+        {
+          "case": "valid_closed_eyes_lips",
+          "expected_flag": false,
+          "flags": []
+        },
+        {
+          "case": "valid_scaled_0.35x",
+          "expected_flag": false,
+          "flags": []
+        },
+        {
+          "case": "valid_scaled_3.0x",
+          "expected_flag": false,
+          "flags": []
+        },
+        {
+          "case": "valid_masked_outside",
+          "expected_flag": false,
+          "flags": []
+        },
+        {
+          "case": "valid_hand_occluded_eye",
+          "expected_flag": false,
+          "flags": []
+        },
+        {
+          "case": "valid_fixtures_clean",
+          "expected_flag": false,
+          "flags": []
+        },
+        {
+          "case": "valid_demo_offline_after",
+          "expected_flag": false,
+          "flags": []
+        },
+        {
+          "case": "bad_eye_swap_16_20",
+          "expected_flag": true,
+          "flags": [
+            "X_GEOM_SELF_INTERSECT",
+            "X_GEOM_ORDER_SWAP"
+          ]
+        },
+        {
+          "case": "bad_right_eye_swap_23_29",
+          "expected_flag": true,
+          "flags": [
+            "X_GEOM_SELF_INTERSECT"
+          ]
+        },
+        {
+          "case": "bad_inner_lip_above",
+          "expected_flag": true,
+          "flags": [
+            "X_GEOM_INNER_OUTSIDE_OUTER"
+          ]
+        },
+        {
+          "case": "bad_inner_lip_side",
+          "expected_flag": true,
+          "flags": [
+            "X_GEOM_INNER_OUTSIDE_OUTER"
+          ]
+        },
+        {
+          "case": "bad_brow_order",
+          "expected_flag": true,
+          "flags": [
+            "X_GEOM_ORDER_SWAP"
+          ]
+        },
+        {
+          "case": "bad_nose_order",
+          "expected_flag": true,
+          "flags": [
+            "X_GEOM_ORDER_SWAP"
+          ]
+        },
+        {
+          "case": "bad_eye_corner_swap",
+          "expected_flag": true,
+          "flags": [
+            "X_GEOM_SELF_INTERSECT",
+            "X_GEOM_ORDER_SWAP"
+          ]
+        },
+        {
+          "case": "bad_mouth_cross_32_40",
+          "expected_flag": true,
+          "flags": [
+            "X_GEOM_SELF_INTERSECT"
+          ]
+        }
+      ]
+    },
+    "stress_suite": {
+      "n_cases": 4,
+      "tp": 0,
+      "fp": 0,
+      "tn": 3,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "runtime_ms": 0.559,
+      "cases": [
+        {
+          "case": "stress_roll_25deg_valid",
+          "expected_flag": false,
+          "flags": []
+        },
+        {
+          "case": "stress_roll_60deg_fp_risk",
+          "expected_flag": false,
+          "flags": []
+        },
+        {
+          "case": "stress_adj_slide_fn_risk",
+          "expected_flag": true,
+          "flags": []
+        },
+        {
+          "case": "stress_inner_touch_valid",
+          "expected_flag": false,
+          "flags": []
+        }
+      ]
+    }
   },
   "bonus_c_eye_signal_benchmark": {
-    "tp": 3,
-    "fp": 0,
-    "tn": 3,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
-    "runtime_ms": 0.229,
-    "cases": [
-      {
-        "case": "ok_open",
-        "expected_flag": false,
-        "flags": []
-      },
-      {
-        "case": "ok_closed",
-        "expected_flag": false,
-        "flags": []
-      },
-      {
-        "case": "ok_occluded_anchor",
-        "expected_flag": false,
-        "flags": []
-      },
-      {
-        "case": "bad_conflict_closed",
-        "expected_flag": true,
-        "flags": [
-          "X_EAR_STATE_CONFLICT"
-        ]
-      },
-      {
-        "case": "bad_zero_denom",
-        "expected_flag": true,
-        "flags": [
-          "X_EAR_INVALID_DENOM"
-        ]
-      },
-      {
-        "case": "bad_low_cov",
-        "expected_flag": true,
-        "flags": [
-          "X_PERCLOS_LOW_COVERAGE"
-        ]
-      }
-    ]
+    "core_suite": {
+      "n_cases": 12,
+      "tp": 6,
+      "fp": 0,
+      "tn": 6,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "runtime_ms": 1.217,
+      "cases": [
+        {
+          "case": "ok_open",
+          "expected_flag": false,
+          "flags": []
+        },
+        {
+          "case": "ok_closed",
+          "expected_flag": false,
+          "flags": []
+        },
+        {
+          "case": "ok_occluded_anchor",
+          "expected_flag": false,
+          "flags": []
+        },
+        {
+          "case": "ok_cov_80pct",
+          "expected_flag": false,
+          "flags": []
+        },
+        {
+          "case": "ok_fixtures_clean",
+          "expected_flag": false,
+          "flags": []
+        },
+        {
+          "case": "ok_demo_offline_after",
+          "expected_flag": false,
+          "flags": []
+        },
+        {
+          "case": "bad_left_closed_high_ear",
+          "expected_flag": true,
+          "flags": [
+            "X_PERCLOS_LOW_COVERAGE",
+            "X_EAR_STATE_CONFLICT"
+          ]
+        },
+        {
+          "case": "bad_right_open_zero_ear",
+          "expected_flag": true,
+          "flags": [
+            "X_PERCLOS_LOW_COVERAGE",
+            "X_EAR_STATE_CONFLICT"
+          ]
+        },
+        {
+          "case": "bad_zero_denom",
+          "expected_flag": true,
+          "flags": [
+            "X_EAR_INVALID_DENOM"
+          ]
+        },
+        {
+          "case": "bad_0pct_cov",
+          "expected_flag": true,
+          "flags": [
+            "X_PERCLOS_LOW_COVERAGE"
+          ]
+        },
+        {
+          "case": "bad_79_8pct_cov",
+          "expected_flag": true,
+          "flags": [
+            "X_PERCLOS_LOW_COVERAGE"
+          ]
+        },
+        {
+          "case": "bad_right_closed_high_ear",
+          "expected_flag": true,
+          "flags": [
+            "X_PERCLOS_LOW_COVERAGE",
+            "X_EAR_STATE_CONFLICT"
+          ]
+        }
+      ]
+    },
+    "stress_suite": {
+      "n_cases": 4,
+      "tp": 0,
+      "fp": 1,
+      "tn": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "runtime_ms": 0.217,
+      "cases": [
+        {
+          "case": "stress_squint_open_fp_risk",
+          "expected_flag": false,
+          "flags": [
+            "X_EAR_STATE_CONFLICT",
+            "X_EAR_STATE_CONFLICT"
+          ]
+        },
+        {
+          "case": "stress_half_eye_valid",
+          "expected_flag": false,
+          "flags": []
+        },
+        {
+          "case": "stress_closed_loose_ear_fn_risk",
+          "expected_flag": true,
+          "flags": []
+        },
+        {
+          "case": "stress_outside_gap_80pct",
+          "expected_flag": false,
+          "flags": []
+        }
+      ]
+    }
+  },
+  "cross_dataset_verification": {
+    "fixtures_clean": {
+      "faces": 2,
+      "state_frames": 120,
+      "geometry_flags": 0,
+      "eye_signal_flags": 0
+    },
+    "fixtures_corrupt": {
+      "faces": 2,
+      "state_frames": 120,
+      "geometry_flags": 0,
+      "eye_signal_flags": 0
+    },
+    "demo_offline_after": {
+      "faces": 12,
+      "state_frames": 480,
+      "geometry_flags": 0,
+      "eye_signal_flags": 0
+    },
+    "submission_overlap": {
+      "faces": 3,
+      "state_frames": 480,
+      "geometry_flags": 0,
+      "eye_signal_flags": 0
+    },
+    "submission_normalized": {
+      "faces": 12,
+      "state_frames": 1440,
+      "geometry_flags": 0,
+      "eye_signal_flags": 0
+    }
   },
   "submission_normalized_flags": {
     "geometry_flags": 0,

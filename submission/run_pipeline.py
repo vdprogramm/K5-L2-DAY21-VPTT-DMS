@@ -66,8 +66,8 @@ def main() -> int:
         results.append(("Check before", f"PASS (flags={s_bef['flags_total']}, error={s_bef['by_severity']['error']}, blocker={s_bef['by_severity']['blocker']})"))
 
         # 3. After pass -> submission/normalized + submission/qc/after
-        _run([py, "-m", "dms_lab", "normalize", "--input", "submission/exports/after", "--out", "submission/normalized", "--manifest", "submission/manifest"])
-        _run([py, "-m", "dms_lab", "check", "--input", "submission/normalized", "--out", "submission/qc/after"])
+        _run([py, "-m", "dms_lab", "normalize", "--config", "config/lab.yaml", "--input", "submission/exports/after", "--out", "submission/normalized", "--manifest", "submission/manifest"])
+        _run([py, "-m", "dms_lab", "check", "--config", "config/lab.yaml", "--input", "submission/normalized", "--out", "submission/qc/after"])
         norm_rep = json.loads((SUB / "normalized/normalization_report.json").read_text(encoding="utf-8"))
         assert norm_rep["not_exported"] == {"clips": [], "images": []}, f"Incomplete coverage: {norm_rep['not_exported']}"
         s_aft = json.loads((SUB / "qc/after/summary.json").read_text(encoding="utf-8"))
@@ -75,25 +75,29 @@ def main() -> int:
         results.append(("Normalize + check after", f"PASS (states={norm_rep['counts']['states']}, landmarks={norm_rep['counts']['landmarks']}, blocker=0, error=0)"))
 
         # 4. Overlap compare -> submission/qc/agreement.json
-        _run([py, "-m", "dms_lab", "normalize", "--input", "submission/exports/overlap", "--out", str(tmp_dir / "work_overlap"), "--manifest", "submission/manifest"])
+        _run([py, "-m", "dms_lab", "normalize", "--config", "config/lab.yaml", "--input", "submission/exports/overlap", "--out", str(tmp_dir / "work_overlap"), "--manifest", "submission/manifest"])
         _run([py, "-m", "dms_lab", "compare", "--ref", "submission/normalized", "--pred", str(tmp_dir / "work_overlap"), "--intersect", "--out", "submission/qc/agreement.json"])
         agr = json.loads((SUB / "qc/agreement.json").read_text(encoding="utf-8"))
         results.append(("Overlap compare", f"PASS (event F1={agr['events']['f1']:.2f}, lm NME={agr['landmarks']['nme']:.5f}, frame_err={agr['states']['frame_error_rate']:.2%})"))
 
-    # 5. QC summary decision
+        # 5. Bonus A & C extensions on both after & overlap + benchmark
+        bonus_env = {"PYTHONPATH": f"{SUB / 'bonus'}{os.pathsep}{REPO}"}
+        _run([py, "-m", "dms_lab.student_extensions.run", "--module", "geom_checker", "--input", "submission/normalized", "--out", "submission/bonus/reports/geom"], env=bonus_env)
+        _run([py, "-m", "dms_lab.student_extensions.run", "--module", "eye_signal_checker", "--input", "submission/normalized", "--out", "submission/bonus/reports/eye_signal"], env=bonus_env)
+        _run([py, "-m", "dms_lab.student_extensions.run", "--module", "geom_checker", "--input", str(tmp_dir / "work_overlap"), "--out", str(tmp_dir / "ov_geom")], env=bonus_env)
+        _run([py, "-m", "dms_lab.student_extensions.run", "--module", "eye_signal_checker", "--input", str(tmp_dir / "work_overlap"), "--out", str(tmp_dir / "ov_eye")], env=bonus_env)
+        _run([py, "submission/bonus/benchmark.py"])
+        bres = json.loads((SUB / "bonus/results.json").read_text(encoding="utf-8"))
+        assert bres["submission_normalized_flags"] == {"geometry_flags": 0, "eye_signal_flags": 0}
+        assert bres["cross_dataset"]["submission_overlap"]["geometry_flags"] == 0
+        assert bres["cross_dataset"]["submission_overlap"]["eye_signal_flags"] == 0
+        results.append(("Bonus A & C (after + overlap)", f"PASS (geom F1={bres['bonus_a_geometry_benchmark']['core_suite']['f1']:.2f}, eye F1={bres['bonus_c_eye_signal_benchmark']['core_suite']['f1']:.2f}, flags=0)"))
+
+    # 6. QC summary decision
     _run([py, "-m", "dms_lab", "qc", "--input", "submission/qc/qc_input_after.yaml", "--before", "submission/qc/qc_input_before.yaml", "--out", "submission/qc/qc_summary.json"])
     qc_sum = json.loads((SUB / "qc/qc_summary.json").read_text(encoding="utf-8"))
     assert qc_sum["before"]["decision"] == "Rework (batch)" and qc_sum["after"]["decision"] == "Release"
     results.append(("QC decision", f"PASS (before={qc_sum['before']['decision']} -> after={qc_sum['after']['decision']})"))
-
-    # 6. Bonus A & C extensions + benchmark
-    bonus_env = {"PYTHONPATH": f"{SUB / 'bonus'}{os.pathsep}{REPO}"}
-    _run([py, "-m", "dms_lab.student_extensions.run", "--module", "geom_checker", "--input", "submission/normalized", "--out", "submission/bonus/reports/geom"], env=bonus_env)
-    _run([py, "-m", "dms_lab.student_extensions.run", "--module", "eye_signal_checker", "--input", "submission/normalized", "--out", "submission/bonus/reports/eye_signal"], env=bonus_env)
-    _run([py, "submission/bonus/benchmark.py"])
-    bres = json.loads((SUB / "bonus/results.json").read_text(encoding="utf-8"))
-    assert bres["submission_normalized_flags"] == {"geometry_flags": 0, "eye_signal_flags": 0}
-    results.append(("Bonus A & C", f"PASS (geom F1={bres['bonus_a_geometry_benchmark']['f1']:.2f}, eye F1={bres['bonus_c_eye_signal_benchmark']['f1']:.2f}, flags=0)"))
 
     # 7. Test suites (+ preflight if local media package is unpacked)
     _run([py, "-m", "pytest", "-q"])
