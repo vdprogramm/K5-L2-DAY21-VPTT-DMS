@@ -80,5 +80,5 @@ Mỗi thành viên kiểm tra phần việc của mình (chạy `python submissi
 |---|---|---|---|
 | **A — Nguyễn Khánh Tùng** | `@sfpcshch` | `g01-c1`, pipeline chuẩn hóa/QC, Bonus A, `run_pipeline.py` | ✅ Đã xác nhận (2026-12-07) |
 | **B — Võ Tiến Phát** | `@phattiendo` | `g01-c2`, `qc/review_log.csv`, `qc/qc_form.csv`, phân xử overlap | [ ] Chờ xác nhận |
-| **C — Phạm Đức Thọ** | `@thophamxt-bit` | `g01-c3`, `submission/report.md`, `submission/README.md` | [ ] Chờ xác nhận |
+| **C — Phạm Đức Thọ** | `@thophamxt-bit` | `g01-c3`, `submission/report.md`, `submission/README.md` | ✅ Đã xác nhận (2026-12-07) |
 | **D — Đinh Thành Vinh** | `@vdprogramm` | Overlap `g01-c1-r2`, Bonus C, cập nhật tag `day21-submission` | ✅ Đã xác nhận (2026-12-07) |
