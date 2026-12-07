@@ -103,7 +103,7 @@
     "taxonomy": "fc5e00b931a45aa2199c5e158bd8734f415e50337c225bab0ca303db5dc906aa",
     "skeleton": "2432717682291199c4ccca8267427db2965f23f8a93298f582e71913e861c40f"
   },
-  "manifest_dir": "/home/tung/.gemini/antigravity/scratch/K5-L3-Track2-DAY21-VPTT-DMS/data/manifests",
+  "manifest_dir": "submission/manifest",
   "manifest_sha256": {
     "clips.csv": "68483fe04394573ff2a9e460780261712337c4229d5a1d4c944f45c561cafa82",
     "frame_map.csv": "4dfaf2de2ee90d2b8f9766aaa50066b4665cc3c03f82cdcfa7cf00f6255bca8a",

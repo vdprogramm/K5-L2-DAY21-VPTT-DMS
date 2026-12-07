@@ -1,6 +1,6 @@
 {
-  "reference": "work/after",
-  "prediction": "work/overlap",
+  "reference": "submission/normalized",
+  "prediction": "/tmp/day21_repro__3gpb2sy/work_overlap",
   "intersect": true,
   "note": "If the reference is another annotator (not adjudicated gold) this is AGREEMENT, not accuracy.",
   "states": {

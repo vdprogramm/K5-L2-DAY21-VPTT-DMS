@@ -18,12 +18,18 @@
 
 ---
 
-## 2. Lệnh chạy lại toàn bộ quy trình (Reproducibility)
+## 2. Chạy lại toàn bộ quy trình tự động (1 lệnh)
 
-Từ thư mục gốc repo (sau khi giải nén `day21-g01-package.zip` vào gốc repo và kích hoạt môi trường Python 3.11):
+Chỉ cần chạy duy nhất một lệnh từ thư mục gốc repository (tự động kiểm sạch 14 ZIP, tái lập `before`/`after`/`overlap`, tính `agreement.json`, ra quyết định `qc_summary.json`, chạy Bonus A & C và chạy toàn bộ `pytest`):
 
 ```bash
-# 1. Kiểm tra môi trường & manifest (offline, không cần chạm CVAT server)
+python submission/run_pipeline.py
+```
+
+Hoặc chạy từng lệnh `python -m dms_lab` riêng lẻ:
+
+```bash
+# 1. Kiểm tra môi trường & manifest (khi có gói day21-g01-package.zip trên máy)
 python -m dms_lab prepare --manifest data/manifests/clips.csv --out data/prepared --seed 21
 python -m dms_lab preflight --config config/lab.yaml --cvat off
 
@@ -40,7 +46,7 @@ python -m dms_lab normalize --input submission/exports/overlap --out work/overla
 python -m dms_lab compare --ref work/after --pred work/overlap --intersect --out qc/agreement.json
 
 # 5. Chạy quyết định QC trước/sau theo từng tầng riêng biệt
-python -m dms_lab qc --input qc/qc_input_after.yaml --before qc/qc_input_before.yaml --out qc/qc_summary.json
+python -m dms_lab qc --input submission/qc/qc_input_after.yaml --before submission/qc/qc_input_before.yaml --out submission/qc/qc_summary.json
 
 # 6. Chạy 2 extension Bonus (A: Geometry, C: Eye Signal EAR/PERCLOS) & unit tests
 python -m pytest -q
@@ -54,11 +60,25 @@ PYTHONPATH=submission/bonus python -m dms_lab.student_extensions.run --module ey
 
 ## 3. Cấu trúc tệp nộp trong `submission/`
 
+- `run_pipeline.py`: script tự động hóa 1 lệnh cho toàn bộ quy trình kiểm chứng & tái lập.
 - `manifest/`: `clips.csv`, `frame_map.csv` nguyên bản từ gói `day21-g01`.
 - `exports/before/` & `exports/after/`: mỗi thư mục 6 file ZIP annotations-only (3 state + 3 landmark), đã kiểm sạch không chứa ảnh, không chứa email/tên thật trong XML.
 - `exports/overlap/`: 2 file ZIP annotations-only bản gán độc lập (`-r2`) của `g01-c1`.
 - `normalized/`: toàn bộ đầu ra từ `exports/after/` (`states.csv`, `events.csv`, `unknown.csv`, `landmarks.csv`, `faces.csv`, `normalization_report.json`).
 - `qc/before/` & `qc/after/`: `issues.csv`, `summary.json`, `report.html` của 2 lượt.
-- `qc/review_log.csv`, `qc/agreement.json`, `qc/qc_form.csv`, `qc/qc_summary.json`.
+- `qc/qc_input_before.yaml`, `qc/qc_input_after.yaml`, `qc/review_log.csv`, `qc/agreement.json`, `qc/qc_form.csv`, `qc/qc_summary.json`.
 - `report.md`: báo cáo kỹ thuật ca khó, số liệu trước/sau, phân xử bất đồng và hạn chế.
 - `bonus/`: mã nguồn, unit test, benchmark, báo cáo extension cho Bonus A và Bonus C.
+
+---
+
+## 4. Xác nhận thành viên (Sign-off)
+
+Mỗi thành viên kiểm tra phần việc của mình (chạy `python submission/run_pipeline.py` hoặc kiểm trực tiếp trên GitHub), đổi trạng thái bên dưới thành `✅ Đã xác nhận (2026-12-07)` và commit trực tiếp lên nhánh `main` bằng tài khoản GitHub cá nhân. Thành viên cuối cùng (`@vdprogramm`) cập nhật tag `day21-submission` trỏ về commit mới nhất.
+
+| Thành viên | GitHub | Phần việc xác nhận | Trạng thái |
+|---|---|---|---|
+| **A — Nguyễn Khánh Tùng** | `@sfpcshch` | `g01-c1`, pipeline chuẩn hóa/QC, Bonus A, `run_pipeline.py` | ✅ Đã xác nhận (2026-12-07) |
+| **B — Võ Tiến Phát** | `@phattiendo` | `g01-c2`, `qc/review_log.csv`, `qc/qc_form.csv`, phân xử overlap | [ ] Chờ xác nhận |
+| **C — Phạm Đức Thọ** | `@thophamxt-bit` | `g01-c3`, `submission/report.md`, `submission/README.md` | [ ] Chờ xác nhận |
+| **D — Đinh Thành Vinh** | `@vdprogramm` | Overlap `g01-c1-r2`, Bonus C, cập nhật tag `day21-submission` | [ ] Chờ xác nhận |
